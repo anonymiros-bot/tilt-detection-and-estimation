@@ -1,0 +1,145 @@
+import numpy as np
+from scipy.spatial.transform import Rotation as R
+import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
+
+
+# #{ plot_states
+
+def plot_states(sim_df, est_df, name="test.png"):
+    sample_rate=100
+    steps = sim_df.shape[0]
+    time = np.arange(steps) / sample_rate
+
+    RPYs = np.zeros((steps, 3))
+    quaternions = np.column_stack((sim_df['q_x'], sim_df['q_y'], sim_df['q_z'], sim_df['q_w']))
+    for i in range(steps):
+        r = R.from_quat(quaternions[i])
+        RPYs[i] = r.as_euler('xyz', degrees=True)
+    
+    figure = plt.figure(figsize=(34, 14), dpi=150)
+    gs = gridspec.GridSpec(2, 4, figure=figure, wspace=0.1, hspace=0.1)
+
+    ax1 = figure.add_subplot(gs[0])
+    ax1.plot(time, sim_df['p_x'], label='x ego', color='red')
+    ax1.plot(time, sim_df['p_y'], label='y ego', color='green')
+    ax1.plot(time, sim_df['p_z'], label='z ego', color='blue')
+    ax1.plot(time, est_df['p_x'], label='x est', linestyle='dashed', color='red')
+    ax1.plot(time, est_df['p_y'], label='y est', linestyle='dashed', color='green')
+    ax1.plot(time, est_df['p_z'], label='z est', linestyle='dashed', color='blue')
+    ax1.title.set_text('Position')
+    ax1.set_xlabel('Time (s)')
+    ax1.set_ylabel('Position (m)')
+    ax1.legend()
+    ax1.grid(True)
+    ax1.minorticks_on()
+    ax1.grid(which='major', linestyle='-', linewidth='0.5', color='black')
+    ax1.grid(which='minor', linestyle=':', linewidth='0.5', color='black')
+
+    ax2 = figure.add_subplot(gs[1])
+    ax2.plot(time, sim_df['v_x'], label='vx ego', color='red')
+    ax2.plot(time, sim_df['v_y'], label='vy ego', color='green')
+    ax2.plot(time, sim_df['v_z'], label='vz ego', color='blue')
+    ax2.plot(time, est_df['v_x'], label='vx est', linestyle='dashed', color='red')
+    ax2.plot(time, est_df['v_y'], label='vy est', linestyle='dashed', color='green')
+    ax2.plot(time, est_df['v_z'], label='vz est', linestyle='dashed', color='blue')
+    ax2.title.set_text('Velocity')
+    ax2.set_xlabel('Time (s)')
+    ax2.set_ylabel('Velocity (m/s)')
+    ax2.legend()
+    ax2.grid(True)
+    ax2.minorticks_on()
+    ax2.grid(which='major', linestyle='-', linewidth='0.5', color='black')
+    ax2.grid(which='minor', linestyle=':', linewidth='0.5', color='black')
+
+    ax3 = figure.add_subplot(gs[2])
+    ax3.plot(time, sim_df['a_x'], label='ax ego', color='red')
+    ax3.plot(time, sim_df['a_y'], label='ay ego', color='green')
+    ax3.plot(time, sim_df['a_z'], label='az ego', color='blue')
+    if 'a_x' in est_df.keys() and 'a_y' in est_df.keys() and 'a_z' in est_df.keys():
+        ax3.plot(time, est_df['a_x'], label='ax est', linestyle='dashed', color='red')
+        ax3.plot(time, est_df['a_y'], label='ay est', linestyle='dashed', color='green')
+        ax3.plot(time, est_df['a_z'], label='az est', linestyle='dashed', color='blue')
+    ax3.title.set_text('Acceleration')
+    ax3.set_xlabel('Time (s)')
+    ax3.set_ylabel('Acceleration (m/s^2)')
+    ax3.legend()
+    ax3.grid(True)
+    ax3.minorticks_on()
+    ax3.grid(which='major', linestyle='-', linewidth='0.5', color='black')
+    ax3.grid(which='minor', linestyle=':', linewidth='0.5', color='black')
+    
+    ax4 = figure.add_subplot(gs[3])
+    ax4.plot(time, RPYs[:, 0], label='Roll', color='red')
+    ax4.plot(time, RPYs[:, 1], label='Pitch', color='green')
+    ax4.plot(time, RPYs[:, 2], label='Yaw', color='blue')
+    ax4.title.set_text('Orientation')
+    ax4.set_xlabel('Time (s)')
+    ax4.set_ylabel('Orientation (deg)')
+    ax4.legend()
+    ax4.grid(True)
+    ax4.minorticks_on()
+    ax4.grid(which='major', linestyle='-', linewidth='0.5', color='black')
+    ax4.grid(which='minor', linestyle=':', linewidth='0.5', color='black')
+
+    ax5 = figure.add_subplot(gs[4])
+    ax5.plot(time, sim_df['w_x'], label='wx ego', color='red')
+    ax5.plot(time, sim_df['w_y'], label='wy ego', color='green')
+    ax5.plot(time, sim_df['w_z'], label='wz ego', color='blue')
+    ax5.title.set_text('Angular Velocity')
+    ax5.set_xlabel('Time (s)')
+    ax5.set_ylabel('Angular Velocity (deg/s)')
+    ax5.legend()
+    ax5.grid(True)
+    ax5.minorticks_on()
+    ax5.grid(which='major', linestyle='-', linewidth='0.5', color='black')
+    ax5.grid(which='minor', linestyle=':', linewidth='0.5', color='black')
+
+    # ax6 = figure.add_subplot(gs[5])
+    # ax6.plot(time[::est_step], sim_df['p_x'][::est_step] - est_df['p_x'], label='x err', linestyle='dashed', color='red')
+    # ax6.plot(time[::est_step], sim_df['p_y'][::est_step] - est_df['p_y'], label='y err', linestyle='dashed', color='green')
+    # ax6.plot(time[::est_step], sim_df['p_z'][::est_step] - est_df['p_z'], label='z err', linestyle='dashed', color='blue')
+    # ax6.title.set_text('Position error')
+    # ax6.set_xlabel('Time (s)')
+    # ax6.set_ylabel('Error (m)')
+    # ax6.legend()
+    # ax6.grid(True)
+    # ax6.minorticks_on()
+    # ax6.grid(which='major', linestyle='-', linewidth='0.5', color='black')
+    # ax6.grid(which='minor', linestyle=':', linewidth='0.5', color='black')
+    # ax6.set_ylim(-40, 40)
+
+    # ax7 = figure.add_subplot(gs[6])
+    # ax7.plot(time[::est_step], sim_df['v_x'][::est_step] - est_df['v_x'], label='x err', linestyle='dashed', color='red')
+    # ax7.plot(time[::est_step], sim_df['v_y'][::est_step] - est_df['v_y'], label='y err', linestyle='dashed', color='green')
+    # ax7.plot(time[::est_step], sim_df['v_z'][::est_step] - est_df['v_z'], label='z err', linestyle='dashed', color='blue')
+    # ax7.title.set_text('Velocity error')
+    # ax7.set_xlabel('Time (s)')
+    # ax7.set_ylabel('Error (m/s)')
+    # ax7.legend()
+    # ax7.grid(True)
+    # ax7.minorticks_on()
+    # ax7.grid(which='major', linestyle='-', linewidth='0.5', color='black')
+    # ax7.grid(which='minor', linestyle=':', linewidth='0.5', color='black')
+    # ax7.set_ylim(-40, 40)
+
+    # ax8 = figure.add_subplot(gs[7])
+    # ax8.plot(time[::est_step], sim_df['a_x'][::est_step] - est_df['a_x'], label='x err', linestyle='dashed', color='red')
+    # ax8.plot(time[::est_step], sim_df['a_y'][::est_step] - est_df['a_y'], label='y err', linestyle='dashed', color='green')
+    # ax8.plot(time[::est_step], sim_df['a_z'][::est_step] - est_df['a_z'], label='z err', linestyle='dashed', color='blue')
+    # ax8.title.set_text('Velocity error')
+    # ax8.set_xlabel('Time (s)')
+    # ax8.set_ylabel('Error (m/s)')
+    # ax8.legend()
+    # ax8.grid(True)
+    # ax8.minorticks_on()
+    # ax8.grid(which='major', linestyle='-', linewidth='0.5', color='black')
+    # ax8.grid(which='minor', linestyle=':', linewidth='0.5', color='black')
+    # ax8.set_ylim(-40, 40)
+    
+    # plt.tight_layout()
+    plt.subplots_adjust(left=0.05, right=0.95, top=0.95, bottom=0.05)
+    plt.savefig(name, bbox_inches="tight")
+
+# #} end of plot_states
+

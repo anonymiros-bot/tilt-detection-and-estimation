@@ -1,0 +1,62 @@
+Bootstrap: docker
+From: mambaorg/micromamba:latest
+
+%files
+    environment.yml /environment.yml
+
+%help
+    This container contains a Python environment created
+    from an environment file.
+
+    To run Python from the environment:
+
+        apptainer run tilttune_image.sif python
+
+    To see the environment file used to create the environment:
+
+        apptainer run tilttune_image.sif cat /environment.yml
+
+    To see what packags are in the environment:
+
+        apptainer run tilttune_image.sif micromamba list
+
+# %runscript
+# 	echo "Running the container" 
+# 	echo "Usage: singularity run --nv tilttune_image.sif [command], where [command] should be like './run_tuning.sh'"
+#   eval $@
+
+%post
+    echo "Building the container"
+    apt update && apt upgrade -y
+    apt install -y  wget \
+                    git \
+                    tmux \
+                    build-essential \
+                    cmake \
+                    zlib1g-dev \
+                    pip
+
+    # INSTALL ACADOS
+    cd /
+    git clone https://github.com/acados/acados.git
+    cd acados
+    git checkout v0.5.0
+    git submodule update --recursive --init
+
+    mkdir -p build
+    cd build
+    cmake ..
+    # add more optional arguments e.g. -DACADOS_WITH_DAQP=ON, a list of CMake options is provided below
+    make install -j4
+    cd /
+
+    # CREATE VIRTUALENV AND INSTALL PYTHON LIBRARIES
+    micromamba install -q -y -n base -f environment.yml
+    micromamba clean --all --yes
+    # micromamba install -n base --file environment.yml && micromamba clean --all --yes
+    # /opt/conda/bin/conda env create -f /environment.yml
+    # /opt/conda/envs/$(head -n 1 /environment.yml | cut -f 2 -d ' ')/bin/pip --no-cache-dir --default-timeout=100 install -e /acados/interfaces/acados_template --user
+    
+%environment
+    export PATH=~/.local/bin:$PATH
+    export LC_ALL=C

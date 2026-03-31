@@ -1,0 +1,20 @@
+# Vim swap files
+*.swp
+
+# Python cache shit
+**__pycache__**
+
+# data, outputs, cache, etc.
+data/*
+runs/*
+outcmaes/*
+
+# apptainer images
+*.sif
+
+# RCI cluster batch job outputs
+*.out
+
+# acados shit
+acados_ocp*
+c_generated_code/**
