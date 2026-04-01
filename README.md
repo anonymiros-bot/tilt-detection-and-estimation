@@ -18,7 +18,7 @@ Estimators are divided into **position-only** (using only position measurements)
 | MP1-LKF-BDC | MP1-LKF with block-diagonal process noise covariance | CV-KF+BDC |
 | MP-LKF | LKF, 2nd order mass point model (constant acceleration), position measurements | CA-KF |
 | MP-LKF-BDC | MP-LKF with block-diagonal process noise covariance | CA-KF+BDC |
-| MP-MHE | Moving-horizon estimator, 3rd order mass point model, position measurements | *experimental* |
+| MP-MHE | Moving-horizon estimator, 3rd order mass point model, position measurements | *experimental, requires Acados* |
 
 ### Pose-aware
 
@@ -31,6 +31,7 @@ Estimators are divided into **position-only** (using only position measurements)
 | MEKF-tilt-BDC | MEKF-tilt with block-diagonal process noise covariance | MEKF+BDC |
 | TB-EKF | EKF with Tait-Bryan orientation representation | *experimental* |
 | TB-UKF | UKF variant of TB-EKF | *experimental* |
+| SE3-MHE | Moving-horizon estimator on SE(3), position + orientation measurements | *experimental, requires Acados* |
 
 ## Repository Structure
 
@@ -59,20 +60,20 @@ conda activate tilttuneenv
 pip install PyYAML cma joblib linear_operator
 ```
 
-3. Install [Acados](https://docs.acados.org/installation/index.html#linux-mac) and its [Python interface](https://docs.acados.org/python_interface/index.html):
+### Optional: Acados (for MHE estimators only)
+MP-MHE and SE3-MHE require [Acados](https://docs.acados.org/installation/index.html#linux-mac) and its [Python interface](https://docs.acados.org/python_interface/index.html). All other estimators work without it.
 ```bash
 pip install -e <acados_root>/interfaces/acados_template
 ```
 
-### Apptainer
+## Data
 
-Build the container image:
+Download benchmark datasets and pre-tuned parameters:
 ```bash
-cd cluster/singularity
-apptainer build tilttune_image.sif tilttune_image.def
-mv tilttune_image.sif ../../
-cd ../..
+./setup_data.sh
 ```
+
+This downloads `data/` (flight recordings) and `runs/` (tuned estimator parameters) from Google Drive. Requires `gdown` (auto-installed if missing).
 
 ## Usage
 
@@ -92,7 +93,16 @@ Evaluate tuned estimators on held-out data:
 ```
 Default: parameters from `ff_tune`, evaluation on `ff_eval`.
 
-### HPC Cluster
+### HPC Cluster (optional)
+
+For running on HPC clusters, we provide [Apptainer](https://apptainer.org/) (formerly Singularity) container support.
+
+Build the container image:
+```bash
+cd cluster/singularity
+apptainer build tilttune_image.sif tilttune_image.def
+mv tilttune_image.sif ../../
+```
 
 Batch jobs (assumes repo in `$HOME/tilt-detection-and-estimation`):
 ```bash

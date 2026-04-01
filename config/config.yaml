@@ -1,0 +1,32 @@
+estimator: 
+  position_xy_sigma:        0.20
+  position_z_sigma:         0.20
+  velocity_xy_bias:         0.15
+  velocity_z_bias:          0.25
+  velocity_xy_sigma:        0.025
+  velocity_z_sigma:         0.04
+  tilt_bias:                1.0
+  q_constant_sigma:         2.5 
+  q_linear_sigma:           0.0
+  br_xy_constant_sigma:     0.5729577951308232 #deg
+  br_z_constant_sigma:      0.1718873385392469 #deg
+  br_xy_linear_sigma:       0.6875493541569879 #deg
+  br_z_linear_sigma:        0.4583662361046586 #deg
+
+observation_space:
+  dt: 0.04 # the raw dt of the observations - 50Hz
+  downsample_step: 1 # use every n-th observation (to downsample from the raw dt)
+  parallel_jobs: -1 # -1 means the number of cores
+
+environment_constants:
+  max_episode_length: 1500
+
+environment_configuration:
+  num_envs: 100
+
+data_loading:
+  unflip_quaternions: true
+
+tuning:
+  loss:
+    regularization_weight: 0.001

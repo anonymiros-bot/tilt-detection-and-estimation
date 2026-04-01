@@ -13,8 +13,14 @@ from estimators.mp1lkf_bdc import MP1LKF_BDC
 from estimators.ekf_tilt import EKF_tilt
 from estimators.ekf_tilt_bdc import EKF_tilt_BDC
 from estimators.posekf import PoseKF
-from estimators.mpmhe import MPMHE
-from estimators.se3mhe import SE3MHE
+try:
+    from estimators.mpmhe import MPMHE
+    from estimators.se3mhe import SE3MHE
+    ACADOS_AVAILABLE = True
+except ImportError:
+    MPMHE = None
+    SE3MHE = None
+    ACADOS_AVAILABLE = False
 
 
 kf_estimator_classes = (
@@ -32,11 +38,10 @@ kf_estimator_classes = (
             )
 
 
-all_estimator_classes = (
-            *kf_estimator_classes,
-            MPMHE,
-            SE3MHE
-            )
+all_estimator_classes = list(kf_estimator_classes)
+if ACADOS_AVAILABLE:
+    all_estimator_classes.extend([MPMHE, SE3MHE])
+all_estimator_classes = tuple(all_estimator_classes)
 
 def est_name_to_class(est_name: str, est_classes):
     for est_class in est_classes:
@@ -67,7 +72,7 @@ def load_single_params_from_csv(estimator_class, folders):
     return param_vec
 
 
-def load_params_from_csv(estimator_classes, folders, bdc_from_anal: bool = False, ukf_from_ekf: bool = False, est_dt: float|None = None):
+def load_params_from_csv(estimator_classes, folders, bdc_from_anal: bool = False, ukf_from_ekf: bool = False, est_dt=None):
     params = dict()
     print(f"Loading tuned parameters from folders {folders}")
     for EstimatorClass in estimator_classes:
