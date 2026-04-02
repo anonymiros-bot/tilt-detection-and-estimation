@@ -57,7 +57,7 @@ conda activate tilttuneenv
 
 2. Install Python dependencies:
 ```bash
-pip install PyYAML cma joblib linear_operator
+pip install numpy scipy matplotlib PyYAML cma joblib linear_operator
 ```
 
 ### Optional: Acados (for MHE estimators only)
@@ -83,7 +83,7 @@ Tune estimator parameters using CMA-ES:
 ```bash
 ./run_tuning.sh [dataset_name] [tuning_name]
 ```
-Default dataset: `ff_tune`. Results saved to `runs/tune/`.
+Example: `./run_tuning.sh unreal_train` (see `data/` for available datasets). Results saved to `runs/tune/`.
 
 ### Evaluation
 
@@ -91,7 +91,7 @@ Evaluate tuned estimators on held-out data:
 ```bash
 ./run_evaluation.sh [tune_dataset_name] [eval_dataset_name]
 ```
-Default: parameters from `ff_tune`, evaluation on `ff_eval`.
+Example: `./run_evaluation.sh unreal_train unreal_test` (reproduces Table II from the paper).
 
 ### HPC Cluster (optional)
 
@@ -114,4 +114,15 @@ Interactive:
 ```bash
 srun -p cpufast --cpus-per-task=64 --mem-per-cpu=4GB --mpi=none --pty bash -i
 apptainer run --nv tilttune_image.sif bash
+```
+
+## Citation
+
+```bibtex
+@article{TODO,
+  title={Towards Agile Vision-Based Multi-UAV Flight: Revisiting State Estimation},
+  author={...},
+  journal={submitted to IROS 2026},
+  year={2026}
+}
 ```
